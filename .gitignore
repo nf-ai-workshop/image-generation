@@ -1,0 +1,37 @@
+# --- Datasets & patient images: NEVER commit (DDI is research-use-only, no redistribution) ---
+data/
+ddidiversedermatologyimages/
+ddi_prepared/
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.tif
+*.tiff
+*.webp
+*.dcm
+*.csv
+# allow doc/diagram assets explicitly if needed:
+!assets/*.svg
+
+# --- Model weights / outputs ---
+ddi_lora/
+samples/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
