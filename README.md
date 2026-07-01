@@ -40,6 +40,22 @@ uv run python src/generate.py --lora ./ddi_lora --n 16 --out ./samples
 
 A full timed plan and tuning notes live in [`PLAN.md`](PLAN.md).
 
+## Sample outputs
+
+![Synthetic DDI-like samples](assets/grid.png)
+
+16 synthetic samples from a 1500-step LoRA run (SD 1.5, cu128 on an RTX 5090). The model
+reproduces DDI-specific traits — clinical framing, purple surgical-marker annotations, and
+lesions across a range of skin tones — rather than generic skin. A small curated set of
+these **synthetic** outputs is committed under [`assets/`](assets/) (a downscaled
+`grid.png` plus a few full-resolution samples); see the gitignore note in
+[Data & licensing](#data--licensing) for how that's allowed while patient data stays out.
+
+**Measured runtime (RTX 5090, 32 GB):** ~3 min for 1500 steps (~8 it/s), and a few seconds
+to sample 16 images — well under the 3090/4090 estimate above. The first run also downloads
+SD 1.5 (~4 GB), cached afterward. Captions are auto-conditioned from the DDI CSV: on the
+full set this yields ~138 distinct `disease + fitzpatrick skin tone` prompts.
+
 ## Data & licensing
 
 This project uses the **Diverse Dermatology Images (DDI)** dataset from the Stanford
@@ -53,8 +69,12 @@ retains all rights, and **copies may not be redistributed**. Accordingly:
   - Project page: https://ddi-dataset.github.io/
 - Place the extracted images under `./data/ddi/` (this path is git-ignored).
 
-The `assets/` folder is reserved for **generated/synthetic** sample outputs and diagrams
-only — do not place real patient images there.
+The `assets/` folder holds **generated/synthetic** sample outputs and diagrams only. The
+`.gitignore` blocks every raster image repo-wide (`*.png`, `*.jpg`, …) so patient data can
+never be committed, then re-includes **only** `assets/*.svg` and `assets/*.png` — this is
+what lets the small curated set of synthetic samples above live in `assets/`. Never place
+real patient images there; every other data path (`data/`, `ddi_prepared/`, `samples/`)
+stays ignored.
 
 ## Ethics note
 

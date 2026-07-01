@@ -11,8 +11,11 @@ ddi_prepared/
 *.webp
 *.dcm
 *.csv
-# allow doc/diagram assets explicitly if needed:
+# Allow doc/diagram assets and a small curated set of SYNTHETIC samples in assets/.
+# assets/ holds generated model outputs only (see assets/README.md) — never real
+# patient images, which stay blocked by the patterns above everywhere else.
 !assets/*.svg
+!assets/*.png
 
 # --- Model weights / outputs ---
 ddi_lora/
