@@ -1,0 +1,35 @@
+[project]
+name = "nf-ddi-lora"
+version = "0.1.0"
+description = "LoRA fine-tuning of SD1.5 to synthesize DDI-like dermatology images"
+requires-python = ">=3.11,<3.12"          # deps tested on 3.10/3.11
+dependencies = [
+    "diffusers==0.31.0",
+    "transformers==4.46.3",
+    "accelerate==1.1.1",
+    "peft==0.13.2",
+    "safetensors==0.4.5",
+    "datasets==3.1.0",
+    "pillow==10.4.0",
+    "tqdm==4.66.5",
+    "pandas==2.2.3",
+    "torch==2.7.0",                        # cu128 build, from the index below
+    "torchvision==0.22.0",
+]
+
+[project.optional-dependencies]
+bnb = ["bitsandbytes==0.44.1"]            # optional VRAM saver: `uv sync --extra bnb`
+
+[tool.uv]
+package = false                            # loose scripts in src/, not an installable package
+
+# Route torch/torchvision to the CUDA 12.8 wheels (required for RTX 5090 / Blackwell sm_120).
+# This makes the project NVIDIA/CUDA-only by design.
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true                            # used only for the packages pinned below
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }

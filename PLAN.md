@@ -25,23 +25,28 @@ Alternatives considered: StyleGAN2-ADA is purpose-built for limited data and giv
 
 ## Setup
 
+This project uses [uv](https://docs.astral.sh/uv/) and is **NVIDIA/CUDA-only**. The
+PyTorch CUDA 12.8 (cu128) build and Python 3.11 are pinned in `pyproject.toml` /
+`.python-version`, so a single command builds the whole environment:
+
 ```bash
-# 1) PyTorch matched to your CUDA (example: CUDA 12.1)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-# 2) the rest
-pip install -r requirements.txt
-# 3) confirm the GPU is visible
-python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+# 1) provision Python 3.11 + venv + all deps (incl. the cu128 torch build)
+uv sync                     # add --extra bnb for bitsandbytes
+# 2) confirm the GPU is visible
+uv run python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
-The first training run downloads SD1.5 (~4 GB) from HuggingFace — do this early so it's cached. If you're behind a login, run `huggingface-cli login` first.
+The cu128 build is required for recent GPUs (RTX 40/50-series, sm_120); older cu121
+wheels will fail with "no kernel image" errors on those cards. The first training run
+downloads SD1.5 (~4 GB) from HuggingFace — do this early so it's cached. If you're
+behind a login, run `uv run huggingface-cli login` first.
 
 ## Files
 
 - `prepare_data.py` — builds `ddi_prepared/` (512² images + `metadata.jsonl` captions). Auto-uses a DDI metadata CSV for disease/skin-tone captions if it finds one, else a generic caption.
 - `train_lora.py` — self-contained LoRA training loop; writes `ddi_lora/pytorch_lora_weights.safetensors`.
 - `generate.py` — loads the LoRA and saves sample images + `grid.png`.
-- `requirements.txt` — pinned versions.
+- `pyproject.toml` / `uv.lock` — pinned dependencies + the cu128 PyTorch index.
 
 ## Knobs that matter
 
