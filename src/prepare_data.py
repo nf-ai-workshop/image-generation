@@ -45,9 +45,22 @@ def load_metadata(src):
     except Exception:
         return {}
     cols = {c.lower(): c for c in df.columns}
-    fcol = next((cols[c] for c in cols if "file" in c or "image" in c or "name" in c), None)
-    dcol = next((cols[c] for c in cols if "disease" in c or "diagn" in c or "label" in c), None)
-    scol = next((cols[c] for c in cols if "skin" in c or "tone" in c or "fitz" in c), None)
+
+    def pick(keywords):
+        # Search keyword-by-keyword in priority order, skipping pandas' unnamed
+        # index columns ("Unnamed: 0") — otherwise the "name" token matches the
+        # index instead of the real filename column (e.g. DDI's "DDI_file").
+        for kw in keywords:
+            for lc, orig in cols.items():
+                if "unnamed" in lc:
+                    continue
+                if kw in lc:
+                    return orig
+        return None
+
+    fcol = pick(["file", "image", "name"])
+    dcol = pick(["disease", "diagn", "label"])
+    scol = pick(["skin", "tone", "fitz"])
     if not fcol:
         return {}
     out = {}
